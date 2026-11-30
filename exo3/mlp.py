@@ -7,6 +7,8 @@ from sklearn.datasets import make_moons
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
+import matplotlib.pyplot as plt
+import numpy as np
 
 # 1. Preparation des donnees
 X, y = make_moons(n_samples=1000, noise=0.2, random_state=42)
@@ -76,3 +78,38 @@ with torch.no_grad():
     accuracy = (predicted_classes == y_test).float().mean()
 
     print("\nAccuracy:", round(accuracy.item() * 100, 2), "%")
+
+
+# 8. Visualisation des resultats
+
+x_min, x_max = X[:, 0].min() - 0.5, X[:, 0].max() + 0.5
+y_min, y_max = X[:, 1].min() - 0.5, X[:, 1].max() + 0.5
+
+xx, yy = np.meshgrid(
+    np.linspace(x_min, x_max, 300),
+    np.linspace(y_min, y_max, 300)
+)
+
+grid = np.c_[xx.ravel(), yy.ravel()]
+grid_tensor = torch.tensor(grid, dtype=torch.float32)
+
+with torch.no_grad():
+    Z = model(grid_tensor)
+    Z = torch.argmax(Z, dim=1)
+
+Z = Z.numpy().reshape(xx.shape)
+
+plt.contourf(xx, yy, Z, alpha=0.3, cmap="coolwarm")
+
+plt.scatter(
+    X[:, 0],
+    X[:, 1],
+    c=y,
+    cmap="coolwarm",
+    edgecolors="black"
+)
+
+plt.title("Classification avec MLP")
+plt.xlabel("Caracteristique 1")
+plt.ylabel("Caracteristique 2")
+plt.show()
